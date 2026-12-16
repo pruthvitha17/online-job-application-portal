@@ -1,15 +1,49 @@
+
 services:
+
   db:
     image: mysql:8.0
     container_name: jobportal-db
     restart: unless-stopped
+
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your local .env file}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       MYSQL_DATABASE: jobportal
+
     ports:
       - "3307:3306"
+
     volumes:
       - dbdata:/var/lib/mysql
 
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    container_name: jobportal-web
+    restart: unless-stopped
+
+    ports:
+      - "5000:5000"
+
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_NAME: jobportal
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    volumes:
+      - uploads_data:/app/uploads
+
 volumes:
   dbdata:
+  uploads_data:
