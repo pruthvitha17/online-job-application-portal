@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Applications - JobPortal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .notifications-box {
+            background: #fff3cd;
+            color: #333333;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid #e5c76b;
+        }
+
+        .notifications-box h2,
+        .notifications-box h3,
+        .notifications-box p,
+        .notifications-box strong {
+            color: #222222;
+        }
+
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid #d6c58e;
+        }
+
+        .notification-bell {
+            color: #222222;
+            font-size: 20px;
+            text-decoration: none;
+        }
+
+        .notification-count {
+            background: #d93025;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 50%;
+            font-size: 12px;
+        }
+
+        .interview-details {
+            background: #e8f5e9;
+            color: #222222;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 5px solid #28a745;
+        }
+
+        .interview-details h3,
+        .interview-details h4,
+        .interview-details p {
+            color: #222222;
+        }
+
+        .interview-details p {
+            white-space: pre-line;
+        }
+
+        .application-card {
+            margin-bottom: 20px;
+        }
+
+        .download-report {
+            display: inline-block;
+            background: #17365d;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 12px 0 20px;
+        }
+
+        .download-report:hover {
+            background: #ffb900;
+            color: #17365d;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% set ns = namespace(update_count=0) %}
+
+    {% for application in applications %}
+        {% if application.status != 'Pending' %}
+            {% set ns.update_count = ns.update_count + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <nav>
+        <h2>JobPortal</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/user-dashboard">Dashboard</a>
+            <a href="/jobs">Available Jobs</a>
+            <a href="/profile">My Profile</a>
+            <a href="/my-applications">My Applications</a>
+
+            <a href="#notifications" class="notification-bell">
+                🔔
+
+                {% if ns.update_count > 0 %}
+                    <span class="notification-count">
+                        {{ ns.update_count }}
+                    </span>
+                {% endif %}
+            </a>
+
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="form-container">
+
+        <h1>My Applications</h1>
+
+        <p>
+            View your applied jobs, application status and interview details.
+        </p>
+
+        <!-- DOWNLOAD APPLICATION REPORT -->
+
+        <a href="/download-applications" class="download-report">
+            ⬇ Download Application Report
+        </a>
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="success">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- NOTIFICATIONS -->
+
+        <div id="notifications" class="notifications-box">
+
+            <h2>🔔 Notifications</h2>
+
+            {% if ns.update_count > 0 %}
+
+                {% for application in applications %}
+
+                    {% if application.status != 'Pending' %}
+
+                        <div class="notification-item">
+
+                            <h3>{{ application.title }}</h3>
+
+                            <p>
+                                Your application status is now:
+                                <strong>{{ application.status }}</strong>
+                            </p>
+
+                            {% if application.status == 'Shortlisted' %}
+
+                                <p>
+                                    Congratulations! You have been shortlisted
+                                    for the next round. Check your next-step
+                                    instructions below.
+                                </p>
+
+                            {% elif application.status == 'Selected' %}
+
+                                <p>
+                                    Congratulations! You have been selected.
+                                    Check your final instructions below.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No application status updates yet.</p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- APPLICATION HISTORY -->
+
+        {% if applications %}
+
+            {% for application in applications %}
+
+                <div class="application-card">
+
+                    <h2>{{ application.title }}</h2>
+
+                    <p>
+                        <strong>Company:</strong>
+                        {{ application.company }}
+                    </p>
+
+                    {% if application.company_address %}
+                        <p>
+                            <strong>Company Full Address:</strong>
+                            {{ application.company_address }}
+                        </p>
+                    {% endif %}
+
+                    <p>
+                        <strong>Resume:</strong>
+                        {{ application.resume }}
+                    </p>
+
+                    <p>
+                        <strong>Applied on:</strong>
+                        {{ application.applied_at }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ application.status }}
+                    </p>
+
+                    <!-- SHORTLISTED AND SELECTED INSTRUCTIONS -->
+
+                    {% if application.status in ['Shortlisted', 'Selected']
+                          and application.next_step_details %}
+
+                        <div class="interview-details">
+
+                            {% if application.status == 'Shortlisted' %}
+
+                                <h3>
+                                    🎉 Congratulations! You are Shortlisted!
+                                </h3>
+
+                                <h4>Next Round Instructions</h4>
+
+                            {% else %}
+
+                                <h3>
+                                    🎉 Congratulations! You are Selected!
+                                </h3>
+
+                                <h4>Final Instructions & Next Steps</h4>
+
+                            {% endif %}
+
+                            <p>{{ application.next_step_details }}</p>
+
+                        </div>
+
+                    {% elif application.status == 'Shortlisted' %}
+
+                        <p>
+                            Congratulations! You are shortlisted.
+                            Details about the next recruitment round
+                            will be shared soon.
+                        </p>
+
+                    {% elif application.status == 'Selected' %}
+
+                        <p>
+                            Congratulations! You are selected.
+                            Further joining instructions will be shared soon.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You have not applied for any jobs yet.</p>
+
+            <a href="/jobs">Browse Available Jobs</a>
+
+        {% endif %}
+
+        <a href="/jobs">Back to Available Jobs</a>
+
+    </section>
+
+</body>
+</html>

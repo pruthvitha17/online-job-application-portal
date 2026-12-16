@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - JobPortal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav>
+        <h2>JobPortal Admin</h2>
+        <div>
+            <a href="/admin">Dashboard</a>
+            <a href="/admin/jobs">Manage Jobs</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="form-container">
+
+        <h1>Admin Dashboard</h1>
+        <p>Welcome, {{ session.name }}! Manage your JobPortal.</p>
+
+        <h2>Dashboard Overview</h2>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:15px; margin:25px 0;">
+
+            <div style="background:#142d4e;color:white;padding:25px;border-radius:12px;text-align:center;">
+                <h3>Total Users</h3>
+                <h1>{{ total_users }}</h1>
+            </div>
+
+            <div style="background:#176b87;color:white;padding:25px;border-radius:12px;text-align:center;">
+                <h3>Total Jobs</h3>
+                <h1>{{ total_jobs }}</h1>
+            </div>
+
+            <div style="background:#237a57;color:white;padding:25px;border-radius:12px;text-align:center;">
+                <h3>Total Applications</h3>
+                <h1>{{ total_applications }}</h1>
+            </div>
+
+            <div style="background:#a65d18;color:white;padding:25px;border-radius:12px;text-align:center;">
+                <h3>Pending Applications</h3>
+                <h1>{{ pending_applications }}</h1>
+            </div>
+
+        </div>
+
+        <h2>Management Sections</h2>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin:20px 0;">
+
+            <a href="/admin/jobs" style="background:#142d4e;color:white;padding:25px;border-radius:12px;text-align:center;text-decoration:none;">
+                <h3>Manage Jobs</h3>
+                <p>Add, Edit and Delete Jobs</p>
+            </a>
+
+            <a href="/admin/applications" style="background:#176b87;color:white;padding:25px;border-radius:12px;text-align:center;text-decoration:none;">
+                <h3>Manage Applications</h3>
+                <p>View and Update Applications</p>
+            </a>
+
+            <a href="/admin/users" style="background:#237a57;color:white;padding:25px;border-radius:12px;text-align:center;text-decoration:none;">
+                <h3>Manage Users</h3>
+                <p>View and Manage Users</p>
+            </a>
+
+        </div>
+
+        <h2>All Job Applications</h2>
+
+        {% if applications %}
+        <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;background:white;color:#222;margin-top:20px;">
+                <thead>
+                    <tr style="background:#142d4e;color:white;">
+                        <th style="padding:12px;">Applicant</th>
+                        <th style="padding:12px;">Email</th>
+                        <th style="padding:12px;">Job Title</th>
+                        <th style="padding:12px;">Company</th>
+                        <th style="padding:12px;">Resume</th>
+                        <th style="padding:12px;">Applied On</th>
+                        <th style="padding:12px;">Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for application in applications %}
+                    <tr style="border-bottom:1px solid #ddd;text-align:center;">
+                        <td style="padding:12px;">{{ application.applicant_name }}</td>
+                        <td style="padding:12px;">{{ application.email }}</td>
+                        <td style="padding:12px;">{{ application.title }}</td>
+                        <td style="padding:12px;">{{ application.company }}</td>
+                        <td style="padding:12px;">{{ application.resume }}</td>
+                        <td style="padding:12px;">{{ application.applied_at }}</td>
+                        <td style="padding:12px;">{{ application.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>No applications submitted yet.</p>
+        {% endif %}
+
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Login - JobPortal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .form-container {
+            color: white !important;
+        }
+
+        .form-container h1,
+        .form-container p,
+        .form-container label {
+            color: white !important;
+        }
+
+        .form-container h1 {
+            font-size: 38px;
+        }
+
+        .form-container input {
+            background: white !important;
+            color: #222 !important;
+            border: 2px solid #ddd !important;
+        }
+
+        .form-container input::placeholder {
+            color: #777 !important;
+        }
+
+        .form-container button {
+            background: #ffb900 !important;
+            color: #142b49 !important;
+            font-weight: bold;
+        }
+
+        .form-container a {
+            color: #ffcc33 !important;
+        }
+
+        .login-message {
+            background: #fff3cd !important;
+            color: #333 !important;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+
+        .form-container .login-message {
+            color: #333 !important;
+        }
+
+        .form-container .login-message p {
+            color: #333 !important;
+        }
+
+        nav h2 {
+            color: #ffb900 !important;
+        }
+
+        nav a {
+            color: white !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>JobPortal</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/register">Register</a>
+            <a href="/admin-login">Admin Login</a>
+        </div>
+    </nav>
+
+    <section class="form-container">
+
+        <h1>User Login</h1>
+
+        <p>Sign in to find jobs and track your applications.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="login-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="/user-login">
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label>Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit">User Login</button>
+
+        </form>
+
+        <p>
+            Don't have an account?
+            <a href="/register">Register here</a>
+        </p>
+
+    </section>
+
+</body>
+</html>

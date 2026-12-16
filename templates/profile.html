@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile - JobPortal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .profile-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            color: #222;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .profile-container h1,
+        .profile-container p {
+            color: #17365d;
+        }
+
+        .profile-container input,
+        .profile-container textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            background: white;
+            color: #222;
+        }
+
+        .profile-container textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .profile-container label {
+            color: #17365d;
+            font-weight: bold;
+        }
+
+        .profile-container button {
+            background: #17365d;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .profile-container button:hover {
+            background: #ffb900;
+            color: #17365d;
+        }
+
+        .message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>JobPortal</h2>
+
+        <div>
+            <a href="/user-dashboard">Dashboard</a>
+            <a href="/jobs">Available Jobs</a>
+            <a href="/my-applications">My Applications</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="profile-container">
+
+        <h1>My Profile 👤</h1>
+
+        <p>Update your personal and educational information.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="/profile">
+
+            <label>Full Name</label>
+
+            <input
+                type="text"
+                name="name"
+                value="{{ profile.name or '' }}"
+                required
+            >
+
+            <label>Email Address</label>
+
+            <input
+                type="email"
+                name="email"
+                value="{{ profile.email or '' }}"
+                required
+            >
+
+            <label>Phone Number</label>
+
+            <input
+                type="text"
+                name="phone"
+                value="{{ profile.phone or '' }}"
+                placeholder="Enter phone number"
+            >
+
+            <label>Technical Skills</label>
+
+            <textarea
+                name="skills"
+                placeholder="Example: Python, Flask, MySQL, HTML, CSS"
+            >{{ profile.skills or '' }}</textarea>
+
+            <label>Education</label>
+
+            <textarea
+                name="education"
+                placeholder="Enter your educational qualifications"
+            >{{ profile.education or '' }}</textarea>
+
+            <button type="submit">
+                Save Profile
+            </button>
+
+        </form>
+
+        <p>
+            <a href="/user-dashboard">Back to Dashboard</a>
+        </p>
+
+    </section>
+
+</body>
+</html>

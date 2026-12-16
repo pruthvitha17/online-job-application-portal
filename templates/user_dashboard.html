@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Dashboard - JobPortal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .dashboard-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+            color: white;
+        }
+
+        .welcome-section {
+            background: #17365d;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .welcome-section h1,
+        .welcome-section p {
+            color: white;
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .dashboard-card {
+            background: white;
+            color: #222;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .dashboard-card h2,
+        .dashboard-card p {
+            color: #222;
+        }
+
+        .dashboard-card h2 {
+            font-size: 32px;
+        }
+
+        .dashboard-card a {
+            display: inline-block;
+            background: #17365d;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        .dashboard-card a:hover {
+            background: #ffb900;
+            color: #17365d;
+        }
+
+        .dashboard-nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .flash-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 14px;
+            margin: 15px auto;
+            max-width: 1050px;
+            border-radius: 8px;
+        }
+
+        .saved-section {
+            margin-top: 40px;
+        }
+
+        .saved-section > h2 {
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .saved-job-card {
+            background: white;
+            color: #222;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .saved-job-card h3,
+        .saved-job-card p {
+            color: #222;
+        }
+
+        .saved-job-type {
+            display: inline-block;
+            background: #e5efff;
+            color: #17365d;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .saved-job-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+            align-items: center;
+        }
+
+        .saved-job-actions a,
+        .remove-button {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .apply-button {
+            background: #17365d;
+            color: white;
+        }
+
+        .apply-button:hover {
+            background: #ffb900;
+            color: #17365d;
+        }
+
+        .remove-button {
+            background: #dc3545;
+            color: white;
+        }
+
+        .empty-saved {
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .empty-saved p {
+            color: #333;
+        }
+
+        .browse-button {
+            display: inline-block;
+            background: #17365d;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-nav a {
+                margin-left: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <nav>
+        <h2>JobPortal</h2>
+
+        <div class="dashboard-nav">
+            <a href="/">Home</a>
+            <a href="/jobs">Jobs</a>
+            <a href="/my-applications">My Applications 🔔</a>
+            <a href="/profile">My Profile</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="dashboard-container">
+
+        <!-- WELCOME SECTION -->
+
+        <div class="welcome-section">
+
+            <h1>Welcome, {{ name }}! 👋</h1>
+
+            <p>
+                Welcome to your Online Job Application Portal dashboard.
+            </p>
+
+            <p>
+                Explore jobs, track applications and manage your career opportunities.
+            </p>
+
+        </div>
+
+        <!-- DASHBOARD CARDS -->
+
+        <div class="dashboard-cards">
+
+            <div class="dashboard-card">
+
+                <h2>{{ total_jobs }}</h2>
+
+                <p>Available Jobs</p>
+
+                <a href="/jobs">
+                    Browse Jobs
+                </a>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <h2>{{ total_applications }}</h2>
+
+                <p>My Applications</p>
+
+                <a href="/my-applications">
+                    View Applications
+                </a>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <h2>🔔 {{ updated_applications }}</h2>
+
+                <p>Application Updates</p>
+
+                <a href="/my-applications#notifications">
+                    View Notifications
+                </a>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <h2>♡ {{ saved_jobs }}</h2>
+
+                <p>Saved Jobs</p>
+
+                <a href="#saved-jobs">
+                    View Saved Jobs
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- SAVED JOBS SECTION -->
+
+        <section class="saved-section" id="saved-jobs">
+
+            <h2>♡ My Saved Jobs</h2>
+
+            {% if saved_job_list %}
+
+                {% for job in saved_job_list %}
+
+                    <div class="saved-job-card">
+
+                        <h3>{{ job.title }}</h3>
+
+                        {% if job.job_type %}
+                            <span class="saved-job-type">
+                                {{ job.job_type }}
+                            </span>
+                        {% endif %}
+
+                        <p>
+                            <strong>Company:</strong>
+                            {{ job.company }}
+                        </p>
+
+                        {% if job.company_address %}
+                            <p>
+                                <strong>Company Address:</strong>
+                                {{ job.company_address }}
+                            </p>
+                        {% endif %}
+
+                        <p>
+                            <strong>Location:</strong>
+                            {{ job.location }}
+                        </p>
+
+                        <p>
+                            <strong>Salary:</strong>
+                            {{ job.salary }}
+                        </p>
+
+                        {% if job.application_deadline %}
+                            <p>
+                                <strong>Application Deadline:</strong>
+                                {{ job.application_deadline }}
+                            </p>
+                        {% endif %}
+
+                        <p>{{ job.description }}</p>
+
+                        <div class="saved-job-actions">
+
+                            <a
+                                href="/apply/{{ job.id }}"
+                                class="apply-button"
+                            >
+                                Apply Now
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="/jobs/bookmark/{{ job.id }}"
+                                onsubmit="return confirm('Remove this job from your saved jobs?');"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="next_page"
+                                    value="/user-dashboard#saved-jobs"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="remove-button"
+                                >
+                                    ♥ Remove Saved Job
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-saved">
+
+                    <h3>No Saved Jobs Yet!</h3>
+
+                    <p>
+                        You have not saved any jobs.
+                        Explore available opportunities and bookmark jobs
+                        you are interested in.
+                    </p>
+
+                    <a href="/jobs" class="browse-button">
+                        Browse Available Jobs
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </section>
+
+</body>
+</html>

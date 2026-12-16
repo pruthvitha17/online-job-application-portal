@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Job - JobPortal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav>
+        <h2>JobPortal</h2>
+        <div>
+            <div>
+    <a href="/">Home</a>
+    <a href="/jobs">Available Jobs</a>
+    <a href="/my-applications">My Applications</a>
+    <a href="/logout">Logout</a>
+</div>
+        </div>
+    </nav>
+
+    <section class="form-container">
+        <h1>Apply for Job</h1>
+        <p>Upload your resume in PDF format to submit your application.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div style="background:#d4edda; color:#155724; padding:15px; margin:20px auto; border-radius:8px; text-align:center;">
+                    <h3>{{ message }}</h3>
+                    <p>Your application has been recorded. You can check other available jobs too.</p>
+                    <a href="/jobs">View More Jobs</a>
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" enctype="multipart/form-data">
+            <label>Resume (PDF only)</label>
+            <input type="file" name="resume" accept=".pdf" required>
+            <button type="submit">Submit Application</button>
+        </form>
+
+        <p><a href="/jobs">Back to Available Jobs</a></p>
+    </section>
+
+</body>
+</html>

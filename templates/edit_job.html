@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Job - JobPortal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav>
+        <h2>JobPortal Admin</h2>
+        <div>
+            <a href="/admin">Dashboard</a>
+            <a href="/admin/jobs">Manage Jobs</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="form-container">
+
+        <h1>Edit Job</h1>
+        <p>Update the job details below.</p>
+
+        <form method="POST">
+
+            <label>Job Title</label>
+            <input type="text" name="title" value="{{ job.title }}" required>
+
+            <label>Company Name</label>
+            <input type="text" name="company" value="{{ job.company }}" required>
+<label>Company Full Address</label>
+<input
+    type="text"
+    name="company_address"
+    value="{{ job.company_address or '' }}"
+    placeholder="Enter street, city, state and PIN code"
+    required
+>
+            <label>Location</label>
+            <input type="text" name="location" value="{{ job.location or '' }}" required>
+
+            <label>Job Description</label>
+            <textarea name="description" required>{{ job.description or '' }}</textarea>
+
+            <label>Salary</label>
+            <input type="text" name="salary" value="{{ job.salary or '' }}" required>
+
+            <button type="submit">Update Job</button>
+
+        </form>
+
+        <p><a href="/admin/jobs">Back to Manage Jobs</a></p>
+
+    </section>
+
+</body>
+</html>

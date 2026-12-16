@@ -1,0 +1,227 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    color: #ffffff;
+    background:
+        linear-gradient(rgba(10, 25, 45, 0.78), rgba(10, 25, 45, 0.88)),
+        url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+/* Navigation */
+nav {
+    width: 100%;
+    min-height: 75px;
+    padding: 15px 5%;
+    background: rgba(20, 45, 78, 0.96);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+nav h2 {
+    color: #ffb703;
+}
+
+nav div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #ffb703;
+}
+
+/* Homepage */
+.hero {
+    min-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 5vw, 55px);
+    margin-bottom: 20px;
+}
+
+.hero p {
+    font-size: 18px;
+    max-width: 650px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+/* Buttons */
+button,
+.btn {
+    background: #ffb703;
+    color: #142d4e;
+    border: none;
+    padding: 13px 25px;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+button:hover,
+.btn:hover {
+    background: #ffd166;
+}
+
+/* Forms and application sections */
+.form-container {
+    width: min(90%, 650px);
+    margin: 45px auto;
+    padding: 35px;
+    background: rgba(20, 45, 78, 0.94);
+    border-radius: 14px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    text-align: center;
+}
+
+.form-container h1 {
+    margin-bottom: 18px;
+    color: #ffb703;
+}
+
+.form-container p {
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+form {
+    width: 100%;
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    text-align: left;
+}
+
+form label {
+    font-weight: bold;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+form button {
+    width: 100%;
+}
+
+/* Available jobs */
+.job-card {
+    width: min(90%, 850px);
+    margin: 20px auto;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #142d4e;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
+}
+
+.job-card h2 {
+    color: #142d4e;
+    margin-bottom: 12px;
+}
+
+/* Application success message */
+.success-message {
+    width: 100%;
+    margin: 20px auto;
+    padding: 18px;
+    background: #d4edda;
+    color: #155724;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.success-message h3 {
+    margin-bottom: 8px;
+}
+
+/* My applications */
+.application-card {
+    width: 100%;
+    margin: 20px auto;
+    padding: 22px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #142d4e;
+    border-radius: 10px;
+    text-align: left;
+}
+
+/* Links */
+a {
+    transition: 0.2s ease;
+}
+
+/* Mobile responsive design */
+@media (max-width: 768px) {
+
+    nav {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    nav div {
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .form-container {
+        width: 94%;
+        padding: 22px 16px;
+        margin: 25px auto;
+    }
+
+    .hero {
+        min-height: 70vh;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .job-card {
+        width: 94%;
+        padding: 18px;
+    }
+
+    body {
+        background-attachment: scroll;
+    }
+}

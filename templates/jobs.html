@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Available Jobs - JobPortal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .search-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        .search-container h2 {
+            color: #142d4e;
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .search-form input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            color: #222;
+            background: white;
+            box-sizing: border-box;
+        }
+
+        .search-buttons,
+        .job-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-button,
+        .clear-button,
+        .save-button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .search-button {
+            background: #17365d;
+            color: white;
+        }
+
+        .clear-button {
+            background: #e5e5e5;
+            color: #222;
+        }
+
+        .job-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            color: #142d4e;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        .job-card h2,
+        .job-card p {
+            color: #142d4e;
+        }
+
+        .save-button {
+            background: #fff3cd;
+            color: #333;
+        }
+
+        .deadline-text {
+            color: #b42318 !important;
+            font-weight: bold;
+        }
+
+        .job-type-label {
+            display: inline-block;
+            background: #e5efff;
+            color: #17365d;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .flash-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            text-align: center;
+            margin: 15px;
+            border-radius: 8px;
+        }
+
+        .match-box {
+            background: #f2f7ff;
+            border: 1px solid #d5e3f8;
+            border-radius: 9px;
+            padding: 15px;
+            margin: 16px 0;
+            color: #17365d;
+        }
+
+        .match-box h3,
+        .match-box p {
+            color: #17365d;
+            margin: 6px 0;
+        }
+
+        .match-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #167244;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            padding: 5px 9px;
+            margin: 4px 4px 4px 0;
+            border-radius: 14px;
+            font-size: 13px;
+        }
+
+        .matched-tag {
+            background: #d9f2e3;
+            color: #155c35;
+        }
+
+        .missing-tag {
+            background: #fff0d9;
+            color: #805000;
+        }
+
+        .match-note {
+            font-size: 12px;
+            color: #555 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <nav>
+        <h2>JobPortal</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/user-dashboard">Dashboard</a>
+            <a href="/jobs">Available Jobs</a>
+            <a href="/profile">My Profile</a>
+            <a href="/my-applications">My Applications</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Available Jobs</h1>
+        <p>Explore opportunities and apply for your dream job.</p>
+    </section>
+
+    <div style="padding:40px 8%;">
+
+        <!-- SEARCH JOBS -->
+
+        <div class="search-container">
+
+            <h2>🔍 Search Jobs</h2>
+
+            <form action="/jobs" method="GET" class="search-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search job title or company"
+                    value="{{ search or '' }}"
+                >
+
+                <input
+                    type="text"
+                    name="location"
+                    placeholder="Enter job location"
+                    value="{{ location or '' }}"
+                >
+
+                <div class="search-buttons">
+
+                    <button type="submit" class="search-button">
+                        Search Jobs
+                    </button>
+
+                    <a href="/jobs" class="clear-button">
+                        Clear Search
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <h2 style="color:white;">Job Opportunities</h2>
+
+        {% for job in jobs %}
+
+            <div class="job-card">
+
+                <h2>{{ job.title }}</h2>
+
+                {% if job.job_type %}
+                    <span class="job-type-label">
+                        {{ job.job_type }}
+                    </span>
+                {% endif %}
+
+                <p>
+                    <strong>Company:</strong>
+                    {{ job.company }}
+                </p>
+
+                {% if job.company_address %}
+                    <p>
+                        <strong>Company Full Address:</strong>
+                        {{ job.company_address }}
+                    </p>
+                {% endif %}
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ job.location }}
+                </p>
+
+                <p>
+                    <strong>Salary:</strong>
+                    {{ job.salary }}
+                </p>
+
+                {% if job.application_deadline %}
+                    <p class="deadline-text">
+                        <strong>Application Deadline:</strong>
+                        {{ job.application_deadline }}
+                    </p>
+                {% else %}
+                    <p>
+                        <strong>Application Deadline:</strong>
+                        Not specified
+                    </p>
+                {% endif %}
+
+                <p>{{ job.description }}</p>
+
+                <!-- JOB MATCH SCORE -->
+
+                <div class="match-box">
+
+                    <h3>🎯 Your Job Skill Match</h3>
+
+                    {% if job.match_score is not none %}
+
+                        <div class="match-score">
+                            {{ job.match_score }}% Match
+                        </div>
+
+                        {% if job.matched_skills %}
+
+                            <p><strong>Matching skills:</strong></p>
+
+                            {% for skill in job.matched_skills %}
+                                <span class="skill-tag matched-tag">
+                                    {{ skill }}
+                                </span>
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p>
+                                No matching skills from your profile were found.
+                            </p>
+
+                        {% endif %}
+
+                        {% if job.missing_skills %}
+
+                            <p>
+                                <strong>Other skills mentioned in this job:</strong>
+                            </p>
+
+                            {% for skill in job.missing_skills %}
+                                <span class="skill-tag missing-tag">
+                                    {{ skill }}
+                                </span>
+                            {% endfor %}
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <p>
+                            Match score is unavailable because this job
+                            description does not mention any recognized skills.
+                        </p>
+
+                    {% endif %}
+
+                    <p class="match-note">
+                        This is an estimated keyword match based on the skills
+                        in your profile and job description. It is not a hiring
+                        decision.
+
+                        <a href="/profile">Update your skills</a>
+                        to improve this estimate.
+                    </p>
+
+                </div>
+
+                <!-- APPLY AND SAVE JOB -->
+
+                <div class="job-actions">
+
+                    <a href="/apply/{{ job.id }}" class="btn">
+                        Apply Now
+                    </a>
+
+                    <form
+                        method="POST"
+                        action="/jobs/bookmark/{{ job.id }}"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="next_page"
+                            value="/jobs"
+                        >
+
+                        <button type="submit" class="save-button">
+
+                            {% if job.id in saved_job_ids %}
+                                ♥ Remove Saved Job
+                            {% else %}
+                                ♡ Save Job
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="job-card">
+
+                <h2>No jobs found.</h2>
+
+                <p>Try changing your search or location.</p>
+
+                <a href="/jobs">View All Jobs</a>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

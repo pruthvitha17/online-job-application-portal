@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Applications - JobPortal</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav>
+        <h2>JobPortal Admin</h2>
+
+        <div>
+            <a href="/admin">Dashboard</a>
+            <a href="/admin/jobs">Manage Jobs</a>
+            <a href="/admin/users">Manage Users</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <h1>Manage Applications</h1>
+        <p>View applications, update candidate status and provide next-step instructions.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="success">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% for application in applications %}
+
+        <div class="application-card">
+
+            <h2>{{ application.title }}</h2>
+
+            <p><strong>Applicant:</strong> {{ application.name }}</p>
+            <p><strong>Email:</strong> {{ application.email }}</p>
+            <p><strong>Company:</strong> {{ application.company }}</p>
+
+            {% if application.company_address %}
+            <p><strong>Company Address:</strong> {{ application.company_address }}</p>
+            {% endif %}
+
+            <p><strong>Applied On:</strong> {{ application.applied_at }}</p>
+            <p><strong>Current Status:</strong> {{ application.status }}</p>
+
+            <p>
+                <strong>Resume:</strong>
+                {% if application.resume %}
+                    <a href="/admin/resume/{{ application.id }}"
+                       target="_blank">
+                        View Resume
+                    </a>
+                {% else %}
+                    No Resume
+                {% endif %}
+            </p>
+
+            <hr>
+
+            <h3>Update Application Status</h3>
+
+            <form method="POST"
+                  action="/admin/applications/update/{{ application.id }}">
+
+                <label>Application Status</label>
+
+                <select name="status" required>
+                    <option value="Pending"
+                        {% if application.status == 'Pending' %}selected{% endif %}>
+                        Pending
+                    </option>
+
+                    <option value="Under Review"
+                        {% if application.status == 'Under Review' %}selected{% endif %}>
+                        Under Review
+                    </option>
+
+                    <option value="Shortlisted"
+                        {% if application.status == 'Shortlisted' %}selected{% endif %}>
+                        Shortlisted
+                    </option>
+
+                    <option value="Rejected"
+                        {% if application.status == 'Rejected' %}selected{% endif %}>
+                        Rejected
+                    </option>
+
+                    <option value="Selected"
+                        {% if application.status == 'Selected' %}selected{% endif %}>
+                        Selected
+                    </option>
+                </select>
+
+                <hr>
+
+                <h3>Selected Candidate - Next Step Instructions</h3>
+
+                <p>Enter the interview, company visit and further instructions for this candidate.</p>
+
+                <label>Interview Date, Time and Details</label>
+                <textarea
+                    name="next_step_details"
+                    rows="6"
+                    placeholder="Example: Interview on 15 December 2026 at 10:00 AM. Please report at the company reception. Bring your updated resume and ID proof."
+                >{{ application.next_step_details or '' }}</textarea>
+
+                <p>
+                    <small>
+                        These instructions will be visible to the candidate when their application status is Selected.
+                    </small>
+                </p>
+
+                <button type="submit">
+                    Update Status and Instructions
+                </button>
+
+            </form>
+
+            <hr>
+
+            <form method="POST"
+                  action="/admin/applications/delete/{{ application.id }}"
+                  onsubmit="return confirm('Are you sure you want to delete this application?');">
+
+                <button type="submit">
+                    Delete Application
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <div class="application-card">
+            <h2>No applications submitted yet.</h2>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>
