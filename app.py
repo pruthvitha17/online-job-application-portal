@@ -62,6 +62,7 @@ def ensure_database_features():
             ensure_column(cursor, "jobs", "company_address", "VARCHAR(255) NULL")
             ensure_column(cursor, "jobs", "job_type", "VARCHAR(50) NULL")
             ensure_column(cursor, "jobs", "application_deadline", "DATE NULL")
+            ensure_column(cursor, "jobs", "selection_type", "VARCHAR(100) NULL")
 
             ensure_column(cursor, "applications", "next_step_details", "TEXT NULL")
 
@@ -540,8 +541,8 @@ def jobs():
                 job_text = job.get("required_skills") or job.get("description") or ""
 
                 match = calculate_job_match(
-                 user_skills,
-                 job_text
+                    user_skills,
+                    job_text
                 )
 
                 job["match_score"] = match["score"]
@@ -559,7 +560,6 @@ def jobs():
         location=location,
         saved_job_ids=saved_job_ids
     )
-
 
 # ============================================================
 # SAVE OR REMOVE BOOKMARKED JOBS
@@ -635,8 +635,6 @@ def toggle_job_bookmark(job_id):
     finally:
 
         db.close()
-
-    # Return to the page from which the button was clicked.
 
     next_page = request.form.get("next_page", "/jobs")
 
@@ -1044,22 +1042,15 @@ def application_timeline(application_id):
         history=history
     )
 
-
-# ============================================================
-# USER PROFILE MANAGEMENT
-# ============================================================
-
 @app.route("/profile", methods=["GET", "POST"])
 def user_profile():
 
     if not user_required():
-
         return redirect("/user-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             if request.method == "POST":
@@ -1071,22 +1062,18 @@ def user_profile():
                 education = request.form.get("education", "").strip()
 
                 if not name or not email:
-
                     flash("Name and email are required.")
 
                 else:
-
                     cursor.execute(
                         """
                         UPDATE users
-
                         SET
                             name = %s,
                             email = %s,
                             phone = %s,
                             skills = %s,
                             education = %s
-
                         WHERE id = %s AND role = 'user'
                         """,
                         (
@@ -1100,19 +1087,15 @@ def user_profile():
                     )
 
                     db.commit()
-
                     session["name"] = name
 
                     flash("Profile updated successfully.")
-
                     return redirect("/profile")
 
             cursor.execute(
                 """
                 SELECT id, name, email, phone, skills, education
-
                 FROM users
-
                 WHERE id = %s AND role = 'user'
                 """,
                 (session["user_id"],)
@@ -1123,13 +1106,11 @@ def user_profile():
     except Exception as error:
 
         db.rollback()
-
         print("Profile error:", error)
 
         flash("Could not update profile. Check the email address.")
 
         with db.cursor() as cursor:
-
             cursor.execute(
                 """
                 SELECT id, name, email, phone, skills, education
@@ -1142,7 +1123,6 @@ def user_profile():
             profile = cursor.fetchone()
 
     finally:
-
         db.close()
 
     return render_template(
@@ -1159,13 +1139,11 @@ def user_profile():
 def admin_dashboard():
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1211,12 +1189,9 @@ def admin_dashboard():
                     applications.resume,
                     applications.status,
                     applications.applied_at
-
                 FROM applications
-
                 JOIN users ON applications.user_id = users.id
                 JOIN jobs ON applications.job_id = jobs.id
-
                 ORDER BY applications.applied_at DESC
                 """
             )
@@ -1224,7 +1199,6 @@ def admin_dashboard():
             all_applications = cursor.fetchall()
 
     finally:
-
         db.close()
 
     return render_template(
@@ -1245,13 +1219,11 @@ def admin_dashboard():
 def admin_analytics():
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1271,16 +1243,11 @@ def admin_analytics():
                     jobs.title,
                     jobs.company,
                     COUNT(applications.id) AS total_applications
-
                 FROM jobs
-
                 LEFT JOIN applications
                 ON jobs.id = applications.job_id
-
                 GROUP BY jobs.id, jobs.title, jobs.company
-
                 ORDER BY total_applications DESC, jobs.title ASC
-
                 LIMIT 10
                 """
             )
@@ -1292,13 +1259,9 @@ def admin_analytics():
                 SELECT
                     DATE(applied_at) AS application_date,
                     COUNT(*) AS total
-
                 FROM applications
-
                 GROUP BY DATE(applied_at)
-
                 ORDER BY application_date DESC
-
                 LIMIT 14
                 """
             )
@@ -1306,7 +1269,6 @@ def admin_analytics():
             daily_applications = cursor.fetchall()
 
     finally:
-
         db.close()
 
     return render_template(
@@ -1325,7 +1287,6 @@ def admin_analytics():
 def manage_jobs():
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
@@ -1353,6 +1314,10 @@ def manage_jobs():
                 request.form.get("application_deadline")
             )
 
+            selection_type = request.form.get(
+                "selection_type", ""
+            ).strip() or None
+
             with db.cursor() as cursor:
 
                 cursor.execute(
@@ -1366,10 +1331,10 @@ def manage_jobs():
                         description,
                         salary,
                         job_type,
-                        application_deadline
+                        application_deadline,
+                        selection_type
                     )
-
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         title,
@@ -1379,14 +1344,14 @@ def manage_jobs():
                         description,
                         salary,
                         job_type,
-                        application_deadline
+                        application_deadline,
+                        selection_type
                     )
                 )
 
             db.commit()
 
             flash("New job added successfully!")
-
             return redirect("/admin/jobs")
 
         with db.cursor() as cursor:
@@ -1408,7 +1373,6 @@ def manage_jobs():
         job_list = []
 
     finally:
-
         db.close()
 
     return render_template(
@@ -1425,13 +1389,11 @@ def manage_jobs():
 def delete_job(job_id):
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1466,7 +1428,6 @@ def delete_job(job_id):
                 flash("Job deleted successfully!")
 
     finally:
-
         db.close()
 
     return redirect("/admin/jobs")
@@ -1480,20 +1441,18 @@ def delete_job(job_id):
 def edit_job(job_id):
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             if request.method == "POST":
 
                 cursor.execute(
                     """
-                    SELECT job_type, application_deadline
+                    SELECT job_type, application_deadline, selection_type
                     FROM jobs
                     WHERE id = %s
                     """,
@@ -1505,7 +1464,6 @@ def edit_job(job_id):
                 if not existing_job:
 
                     flash("Job not found.")
-
                     return redirect("/admin/jobs")
 
                 title = request.form["title"].strip()
@@ -1526,7 +1484,6 @@ def edit_job(job_id):
                     ).strip() or None
 
                 else:
-
                     job_type = existing_job["job_type"]
 
                 if "application_deadline" in request.form:
@@ -1536,13 +1493,20 @@ def edit_job(job_id):
                     )
 
                 else:
-
                     application_deadline = existing_job["application_deadline"]
+
+                if "selection_type" in request.form:
+
+                    selection_type = request.form.get(
+                        "selection_type", ""
+                    ).strip() or None
+
+                else:
+                    selection_type = existing_job["selection_type"]
 
                 cursor.execute(
                     """
                     UPDATE jobs
-
                     SET
                         title = %s,
                         company = %s,
@@ -1551,8 +1515,8 @@ def edit_job(job_id):
                         description = %s,
                         salary = %s,
                         job_type = %s,
-                        application_deadline = %s
-
+                        application_deadline = %s,
+                        selection_type = %s
                     WHERE id = %s
                     """,
                     (
@@ -1564,6 +1528,7 @@ def edit_job(job_id):
                         salary,
                         job_type,
                         application_deadline,
+                        selection_type,
                         job_id
                     )
                 )
@@ -1571,7 +1536,6 @@ def edit_job(job_id):
                 db.commit()
 
                 flash("Job updated successfully!")
-
                 return redirect("/admin/jobs")
 
             cursor.execute(
@@ -1582,20 +1546,17 @@ def edit_job(job_id):
             job = cursor.fetchone()
 
     finally:
-
         db.close()
 
     if not job:
 
         flash("Job not found.")
-
         return redirect("/admin/jobs")
 
     return render_template(
         "edit_job.html",
         job=job
     )
-
 
 # ============================================================
 # ADMIN - MANAGE APPLICATIONS
@@ -1605,13 +1566,11 @@ def edit_job(job_id):
 def manage_applications():
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1627,12 +1586,9 @@ def manage_applications():
                     applications.status,
                     applications.applied_at,
                     applications.next_step_details
-
                 FROM applications
-
                 JOIN users ON applications.user_id = users.id
                 JOIN jobs ON applications.job_id = jobs.id
-
                 ORDER BY applications.applied_at DESC
                 """
             )
@@ -1640,7 +1596,6 @@ def manage_applications():
             applications = cursor.fetchall()
 
     finally:
-
         db.close()
 
     return render_template(
@@ -1660,7 +1615,6 @@ def manage_applications():
 def update_application_status(application_id):
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     allowed_statuses = {
@@ -1678,15 +1632,12 @@ def update_application_status(application_id):
     ).strip()
 
     if status not in allowed_statuses:
-
         flash("Invalid application status.")
-
         return redirect("/admin/applications")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1701,9 +1652,7 @@ def update_application_status(application_id):
             application = cursor.fetchone()
 
             if not application:
-
                 flash("Application not found.")
-
                 return redirect("/admin/applications")
 
             previous_status = application["status"]
@@ -1711,11 +1660,8 @@ def update_application_status(application_id):
             cursor.execute(
                 """
                 UPDATE applications
-
-                SET
-                    status = %s,
+                SET status = %s,
                     next_step_details = %s
-
                 WHERE id = %s
                 """,
                 (
@@ -1730,14 +1676,12 @@ def update_application_status(application_id):
                 cursor.execute(
                     """
                     INSERT INTO application_status_history
-
                     (
                         application_id,
                         status,
                         changed_by,
                         details
                     )
-
                     VALUES (%s, %s, %s, %s)
                     """,
                     (
@@ -1750,7 +1694,9 @@ def update_application_status(application_id):
 
         db.commit()
 
-        flash("Application status and instructions updated successfully.")
+        flash(
+            "Application status and instructions updated successfully."
+        )
 
     except Exception as error:
 
@@ -1761,7 +1707,6 @@ def update_application_status(application_id):
         print("Update application error:", error)
 
     finally:
-
         db.close()
 
     return redirect("/admin/applications")
@@ -1778,13 +1723,11 @@ def update_application_status(application_id):
 def delete_application(application_id):
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1816,7 +1759,6 @@ def delete_application(application_id):
                 flash("Application not found.")
 
     finally:
-
         db.close()
 
     return redirect("/admin/applications")
@@ -1830,13 +1772,11 @@ def delete_application(application_id):
 def manage_users():
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1846,16 +1786,11 @@ def manage_users():
                     users.name,
                     users.email,
                     COUNT(applications.id) AS total_applications
-
                 FROM users
-
                 LEFT JOIN applications
                 ON users.id = applications.user_id
-
                 WHERE users.role = 'user'
-
                 GROUP BY users.id, users.name, users.email
-
                 ORDER BY users.id DESC
                 """
             )
@@ -1863,7 +1798,6 @@ def manage_users():
             users = cursor.fetchall()
 
     finally:
-
         db.close()
 
     return render_template(
@@ -1883,13 +1817,11 @@ def manage_users():
 def delete_user(user_id):
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1916,7 +1848,9 @@ def delete_user(user_id):
 
             if cursor.fetchone()["total"] > 0:
 
-                flash("Cannot delete this user because applications exist.")
+                flash(
+                    "Cannot delete this user because applications exist."
+                )
 
             else:
 
@@ -1935,7 +1869,6 @@ def delete_user(user_id):
                 flash("User deleted successfully.")
 
     finally:
-
         db.close()
 
     return redirect("/admin/users")
@@ -1949,13 +1882,11 @@ def delete_user(user_id):
 def view_resume(application_id):
 
     if not admin_required():
-
         return redirect("/admin-login")
 
     db = get_db_connection()
 
     try:
-
         with db.cursor() as cursor:
 
             cursor.execute(
@@ -1970,7 +1901,6 @@ def view_resume(application_id):
             application = cursor.fetchone()
 
     finally:
-
         db.close()
 
     if not application or not application["resume"]:
@@ -2001,11 +1931,15 @@ def logout():
 
 
 # ============================================================
+# DATABASE SETUP
+# ============================================================
+
+ensure_database_features()
+
+
+# ============================================================
 # RUN APPLICATION
 # ============================================================
 
 if __name__ == "__main__":
-
-    ensure_database_features()
-
     app.run(debug=True)
