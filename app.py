@@ -1933,9 +1933,8 @@ def logout():
 # ============================================================
 # DATABASE SETUP
 # ============================================================
-
-ensure_database_features()
-
+if os.getenv("SKIP_DATABASE_SETUP") != "1":
+    ensure_database_features()
 
 # ============================================================
 # RUN APPLICATION
